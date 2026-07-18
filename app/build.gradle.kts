@@ -47,5 +47,9 @@ kotlin {
 }
 
 dependencies {
+    implementation(project(":domain"))
+    implementation(project(":data"))
+    implementation(project(":presentation"))
+
     testImplementation(libs.junit)
 }

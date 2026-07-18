@@ -24,3 +24,6 @@ dependencyResolutionManagement {
 
 rootProject.name = "Unsplash Photo Explorer"
 include(":app")
+include(":domain")
+include(":data")
+include(":presentation")
