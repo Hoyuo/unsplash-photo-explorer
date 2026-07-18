@@ -54,4 +54,7 @@ dependencies {
     implementation(libs.okhttp)
     debugImplementation(libs.okhttp.logging)
     implementation(libs.kotlinx.serialization.json)
+
+    implementation(libs.paging.runtime)
+    implementation(libs.kotlinx.coroutines.core)
 }

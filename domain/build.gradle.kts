@@ -8,4 +8,8 @@ kotlin {
 }
 
 dependencies {
+    implementation(libs.kotlinx.coroutines.core)
+    implementation(libs.paging.common)
+    implementation(libs.javax.inject)
+    implementation(libs.dagger)
 }
