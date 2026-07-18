@@ -4,3 +4,8 @@ import kotlinx.serialization.Serializable
 
 @Serializable
 data object PhotoListRoute
+
+@Serializable
+data class PhotoDetailRoute(
+    val id: String,
+)

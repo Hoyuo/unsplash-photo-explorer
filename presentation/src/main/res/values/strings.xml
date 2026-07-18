@@ -6,9 +6,11 @@
     <string name="detail_title">Photo Detail</string>
 
     <!-- Content descriptions -->
+    <string name="cd_back">뒤로</string>
     <string name="cd_liked_photos">좋아요 목록</string>
     <string name="cd_like">좋아요</string>
     <string name="cd_photo_by">%1$s의 사진</string>
+    <string name="user_handle">\@%1$s</string>
 
     <!-- Empty / list -->
     <string name="list_load_more_retry">더 불러오기 실패 — 재시도</string>
