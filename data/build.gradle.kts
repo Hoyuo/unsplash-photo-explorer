@@ -2,7 +2,10 @@ import java.util.Properties
 
 plugins {
     alias(libs.plugins.android.library)
+    alias(libs.plugins.kotlin.serialization)
+    alias(libs.plugins.ksp)
     alias(libs.plugins.ktlint)
+    alias(libs.plugins.hilt)
 }
 
 val unsplashAccessKey: String =
@@ -20,6 +23,7 @@ android {
 
     defaultConfig {
         minSdk = 26
+        buildConfigField("String", "UNSPLASH_ACCESS_KEY", "\"$unsplashAccessKey\"")
     }
     buildFeatures {
         buildConfig = true
@@ -41,4 +45,13 @@ kotlin {
 
 dependencies {
     implementation(project(":domain"))
+
+    implementation(libs.hilt.android)
+    ksp(libs.hilt.compiler)
+
+    implementation(libs.retrofit)
+    implementation(libs.retrofit.serialization)
+    implementation(libs.okhttp)
+    debugImplementation(libs.okhttp.logging)
+    implementation(libs.kotlinx.serialization.json)
 }
