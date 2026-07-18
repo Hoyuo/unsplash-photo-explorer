@@ -9,3 +9,6 @@ data object PhotoListRoute
 data class PhotoDetailRoute(
     val id: String,
 )
+
+@Serializable
+data object LikesRoute

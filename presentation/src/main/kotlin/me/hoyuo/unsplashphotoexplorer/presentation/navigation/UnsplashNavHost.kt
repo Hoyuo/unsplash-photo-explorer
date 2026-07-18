@@ -5,6 +5,7 @@ import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.rememberNavController
 import me.hoyuo.unsplashphotoexplorer.presentation.detail.PhotoDetailScreen
+import me.hoyuo.unsplashphotoexplorer.presentation.likes.LikesScreen
 import me.hoyuo.unsplashphotoexplorer.presentation.list.PhotoListScreen
 
 @Composable
@@ -14,11 +15,14 @@ fun UnsplashNavHost() {
         composable<PhotoListRoute> {
             PhotoListScreen(
                 onPhotoClick = { id -> navController.navigate(PhotoDetailRoute(id)) },
-                onLikesClick = { },
+                onLikesClick = { navController.navigate(LikesRoute) },
             )
         }
         composable<PhotoDetailRoute> {
             PhotoDetailScreen(onBack = { navController.popBackStack() })
+        }
+        composable<LikesRoute> {
+            LikesScreen(onBack = { navController.popBackStack() })
         }
     }
 }

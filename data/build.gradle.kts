@@ -55,6 +55,11 @@ dependencies {
     debugImplementation(libs.okhttp.logging)
     implementation(libs.kotlinx.serialization.json)
 
+    implementation(libs.room.runtime)
+    implementation(libs.room.ktx)
+    implementation(libs.room.paging)
+    ksp(libs.room.compiler)
+
     implementation(libs.paging.runtime)
     implementation(libs.kotlinx.coroutines.core)
 }

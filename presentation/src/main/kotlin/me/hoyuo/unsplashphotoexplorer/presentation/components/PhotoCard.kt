@@ -8,6 +8,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Favorite
 import androidx.compose.material.icons.filled.FavoriteBorder
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -28,7 +29,9 @@ import me.hoyuo.unsplashphotoexplorer.presentation.R
 @Composable
 fun PhotoCard(
     photo: Photo,
+    isLiked: Boolean,
     onClick: () -> Unit,
+    onToggleLike: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
     val ratio = photo.width.coerceAtLeast(1).toFloat() / photo.height.coerceAtLeast(1)
@@ -50,12 +53,12 @@ fun PhotoCard(
                     .background(placeholderColor(photo.color)),
         )
         IconButton(
-            onClick = { },
+            onClick = onToggleLike,
             modifier = Modifier.align(Alignment.TopEnd),
         ) {
             Icon(
-                imageVector = Icons.Filled.FavoriteBorder,
-                contentDescription = stringResource(R.string.cd_like),
+                imageVector = if (isLiked) Icons.Filled.Favorite else Icons.Filled.FavoriteBorder,
+                contentDescription = if (isLiked) stringResource(R.string.cd_unlike) else stringResource(R.string.cd_like),
                 tint = Color.Red,
             )
         }

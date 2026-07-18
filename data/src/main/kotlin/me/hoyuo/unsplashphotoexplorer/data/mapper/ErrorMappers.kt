@@ -12,6 +12,7 @@ private const val TAG = "AppError"
 fun Throwable.toAppError(): AppError {
     if (this is CancellationException) throw this
     return when (this) {
+        is AppException -> this.error
         is IOException -> {
             AppError.Network
         }

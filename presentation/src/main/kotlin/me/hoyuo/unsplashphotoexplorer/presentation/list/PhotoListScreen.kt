@@ -9,11 +9,13 @@ import androidx.compose.foundation.lazy.staggeredgrid.LazyVerticalStaggeredGrid
 import androidx.compose.foundation.lazy.staggeredgrid.StaggeredGridCells
 import androidx.compose.foundation.lazy.staggeredgrid.StaggeredGridItemSpan
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.outlined.FavoriteBorder
+import androidx.compose.material.icons.filled.Favorite
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.Scaffold
+import androidx.compose.material3.SnackbarHost
+import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.TopAppBar
@@ -29,6 +31,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.paging.LoadState
 import androidx.paging.compose.collectAsLazyPagingItems
 import androidx.paging.compose.itemKey
@@ -46,6 +49,7 @@ fun PhotoListScreen(
     viewModel: PhotoListViewModel = hiltViewModel(),
 ) {
     val photos = viewModel.photos.collectAsLazyPagingItems()
+    val likedIds by viewModel.likedIds.collectAsStateWithLifecycle()
 
     var isRefreshing by remember { mutableStateOf(false) }
     val refresh = photos.loadState.refresh
@@ -53,6 +57,11 @@ fun PhotoListScreen(
         if (isRefreshing && refresh !is LoadState.Loading) {
             isRefreshing = false
         }
+    }
+    val snackBarHostState = remember { SnackbarHostState() }
+    val likeErrorMessage = stringResource(R.string.like_error)
+    LaunchedEffect(Unit) {
+        viewModel.errorEvents.collect { snackBarHostState.showSnackbar(likeErrorMessage) }
     }
 
     Scaffold(
@@ -62,7 +71,7 @@ fun PhotoListScreen(
                 actions = {
                     IconButton(onClick = onLikesClick) {
                         Icon(
-                            Icons.Outlined.FavoriteBorder,
+                            imageVector = Icons.Filled.Favorite,
                             contentDescription = stringResource(R.string.cd_liked_photos),
                             tint = Color.Red,
                         )
@@ -70,6 +79,7 @@ fun PhotoListScreen(
                 },
             )
         },
+        snackbarHost = { SnackbarHost(snackBarHostState) },
     ) { padding ->
         PullToRefreshBox(
             isRefreshing = isRefreshing,
@@ -109,7 +119,9 @@ fun PhotoListScreen(
                             photos[index]?.let { photo ->
                                 PhotoCard(
                                     photo = photo,
+                                    isLiked = likedIds.contains(photo.id),
                                     onClick = { onPhotoClick(photo.id) },
+                                    onToggleLike = { viewModel.onToggleLike(photo) },
                                 )
                             }
                         }

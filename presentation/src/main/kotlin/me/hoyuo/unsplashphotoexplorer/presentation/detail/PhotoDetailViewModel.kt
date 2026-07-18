@@ -5,15 +5,20 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.Job
+import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.SharedFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
-import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 import me.hoyuo.unsplashphotoexplorer.domain.model.Photo
 import me.hoyuo.unsplashphotoexplorer.domain.model.asAppError
 import me.hoyuo.unsplashphotoexplorer.domain.usecase.GetPhotoItemUseCase
+import me.hoyuo.unsplashphotoexplorer.domain.usecase.IsLikedPhotoUseCase
+import me.hoyuo.unsplashphotoexplorer.domain.usecase.SetLikedUseCase
+import me.hoyuo.unsplashphotoexplorer.domain.usecase.SetUnlikeUseCase
 import javax.inject.Inject
 
 @HiltViewModel
@@ -22,32 +27,36 @@ class PhotoDetailViewModel
     constructor(
         savedStateHandle: SavedStateHandle,
         private val getPhotoItemUseCase: GetPhotoItemUseCase,
+        isLikedPhotoUseCase: IsLikedPhotoUseCase,
+        private val setLikedUseCase: SetLikedUseCase,
+        private val setUnlikeUseCase: SetUnlikeUseCase,
     ) : ViewModel() {
         private val photoId: String = checkNotNull(savedStateHandle["id"])
 
         private val photoResult = MutableStateFlow<Result<Photo>?>(null)
         private var loadJob: Job? = null
+        private val _errorEvents = MutableSharedFlow<Unit>(extraBufferCapacity = 1)
+        val errorEvents: SharedFlow<Unit> = _errorEvents
 
         val uiState: StateFlow<PhotoDetailUiState> =
-            photoResult
-                .map {
-                    when (it) {
-                        null -> {
-                            PhotoDetailUiState.Loading
-                        }
-
-                        else -> {
-                            it.fold(
-                                onSuccess = { PhotoDetailUiState.Content(it) },
-                                onFailure = { PhotoDetailUiState.Error(it.asAppError()) },
-                            )
-                        }
+            combine(photoResult, isLikedPhotoUseCase(photoId)) { result, isLiked ->
+                when (result) {
+                    null -> {
+                        PhotoDetailUiState.Loading
                     }
-                }.stateIn(
-                    scope = viewModelScope,
-                    started = SharingStarted.WhileSubscribed(5_000),
-                    initialValue = PhotoDetailUiState.Loading,
-                )
+
+                    else -> {
+                        result.fold(
+                            onSuccess = { PhotoDetailUiState.Content(it, isLiked) },
+                            onFailure = { PhotoDetailUiState.Error(it.asAppError()) },
+                        )
+                    }
+                }
+            }.stateIn(
+                scope = viewModelScope,
+                started = SharingStarted.WhileSubscribed(5_000),
+                initialValue = PhotoDetailUiState.Loading,
+            )
 
         init {
             load()
@@ -60,5 +69,18 @@ class PhotoDetailViewModel
                     photoResult.value = null
                     photoResult.value = getPhotoItemUseCase(photoId)
                 }
+        }
+
+        fun onToggleLike() {
+            val photo = (uiState.value as? PhotoDetailUiState.Content)?.photo ?: return
+            viewModelScope.launch {
+                val isLiked = (uiState.value as? PhotoDetailUiState.Content)?.isLiked ?: return@launch
+
+                if (isLiked) {
+                    setUnlikeUseCase(photo.id).onFailure { _errorEvents.tryEmit(Unit) }
+                } else {
+                    setLikedUseCase(photo).onFailure { _errorEvents.tryEmit(Unit) }
+                }
+            }
         }
     }

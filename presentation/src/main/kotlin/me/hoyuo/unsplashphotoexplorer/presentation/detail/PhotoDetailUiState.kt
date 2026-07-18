@@ -8,6 +8,7 @@ sealed interface PhotoDetailUiState {
 
     data class Content(
         val photo: Photo,
+        val isLiked: Boolean,
     ) : PhotoDetailUiState
 
     data class Error(

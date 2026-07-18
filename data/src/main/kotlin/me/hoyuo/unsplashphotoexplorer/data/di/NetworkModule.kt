@@ -26,6 +26,16 @@ abstract class NetworkModule {
     companion object {
         @Provides
         @Singleton
+        @DownloadClient
+        fun provideDownloadOkHttpClient(): OkHttpClient =
+            OkHttpClient
+                .Builder()
+                .connectTimeout(Duration.ofSeconds(30))
+                .readTimeout(Duration.ofSeconds(30))
+                .build()
+
+        @Provides
+        @Singleton
         fun provideJson(): Json =
             Json {
                 ignoreUnknownKeys = true

@@ -11,16 +11,20 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
-import androidx.compose.material.icons.filled.FavoriteBorder
+import androidx.compose.material.icons.filled.Favorite
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
+import androidx.compose.material3.SnackbarHost
+import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
@@ -43,6 +47,11 @@ fun PhotoDetailScreen(
     viewModel: PhotoDetailViewModel = hiltViewModel(),
 ) {
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
+    val snackBarHostState = remember { SnackbarHostState() }
+    val likeErrorMessage = stringResource(R.string.like_error)
+    LaunchedEffect(Unit) {
+        viewModel.errorEvents.collect { snackBarHostState.showSnackbar(likeErrorMessage) }
+    }
 
     Scaffold(
         topBar = {
@@ -55,6 +64,7 @@ fun PhotoDetailScreen(
                 },
             )
         },
+        snackbarHost = { SnackbarHost(snackBarHostState) },
     ) { padding ->
         val contentModifier = Modifier.fillMaxSize().padding(padding)
         when (val state = uiState) {
@@ -73,7 +83,8 @@ fun PhotoDetailScreen(
             is PhotoDetailUiState.Content -> {
                 PhotoDetailContent(
                     photo = state.photo,
-                    onToggleLike = { },
+                    isLiked = state.isLiked,
+                    onToggleLike = { viewModel.onToggleLike() },
                     modifier = contentModifier,
                 )
             }
@@ -84,6 +95,7 @@ fun PhotoDetailScreen(
 @Composable
 private fun PhotoDetailContent(
     photo: Photo,
+    isLiked: Boolean,
     onToggleLike: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
@@ -109,9 +121,9 @@ private fun PhotoDetailContent(
             }
             IconButton(onClick = onToggleLike) {
                 Icon(
-                    imageVector = Icons.Filled.FavoriteBorder,
-                    contentDescription = stringResource(R.string.cd_like),
-                    tint = Color.Red,
+                    imageVector = Icons.Filled.Favorite,
+                    contentDescription = if (isLiked) stringResource(R.string.cd_unlike) else stringResource(R.string.cd_like),
+                    tint = if (isLiked) Color.Red else MaterialTheme.colorScheme.onSurfaceVariant,
                 )
             }
         }
